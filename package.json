@@ -1,0 +1,9 @@
+{
+  "name": "def-bisnu-key-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Admin key generator and activation API for DEF BISNU",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DEF BISNU • Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#08080b;--card:#15151d;--line:#30242b;--red:#ed1c2b;--muted:#a7a2ad;--green:#42d99a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#321016 0,#0b090d 38%,#070709 75%);font:15px system-ui,Arial;color:#f7f4f5;min-height:100vh}
+.wrap{max-width:1000px;margin:auto;padding:28px 16px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.brand{font-weight:900;letter-spacing:1.5px}.brand span{color:var(--red)}.tag{color:var(--muted);font-size:12px}
+.card{background:linear-gradient(145deg,#191820,#111117);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 18px 50px #0007;margin:14px 0}
+h1{font-size:26px;margin:4px 0 6px}h2{font-size:17px;margin:0 0 16px}.muted{color:var(--muted);font-size:13px}
+label{display:block;color:#c9c1c8;font-size:12px;font-weight:700;margin:0 0 7px}
+input,select{width:100%;padding:13px 14px;border:1px solid #40313a;border-radius:12px;background:#20202a;color:white;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--red);box-shadow:0 0 0 3px #ed1c2b22}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--red);color:white;font-weight:800;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#292630;border:1px solid #44343c}.danger{background:#5b1720;border:1px solid #8d2635}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hidden{display:none!important}
+.status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px}.ok{color:var(--green)}.err{color:#ff6570}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #302b34;font-size:13px}th{color:#bcb4bd;font-size:11px;text-transform:uppercase;letter-spacing:.7px}
+.key{font-family:ui-monospace,monospace;color:#fff;letter-spacing:.4px}.pill{display:inline-block;padding:5px 9px;border-radius:20px;background:#17372c;color:var(--green);font-size:11px;font-weight:800}.pill.expired{background:#451a22;color:#ff7680}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.stat{background:#101016;border:1px solid #302a34;padding:13px;border-radius:14px}.stat b{display:block;font-size:22px}.stat small{color:var(--muted)}
+@media(max-width:650px){.grid,.formrow{grid-template-columns:1fr}.wrap{padding:18px 12px 40px}.card{padding:16px}.top{align-items:flex-start}.statgrid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">DEF <span>BISNU</span> / ADMIN</div><div class="tag">KEY MANAGEMENT CONSOLE</div></div><button id="logout" class="secondary hidden">LOG OUT</button></header>
+<section id="loginCard" class="card" style="max-width:440px;margin:8vh auto">
+<h1>Admin Login</h1><p class="muted">Sign in to generate and manage app access keys.</p>
+<label for="password">ADMIN PASSWORD</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter admin password">
+<div class="actions"><button id="loginBtn">SIGN IN</button></div><div id="loginMsg" class="status"></div></section>
+<section id="dashboard" class="hidden">
+<div class="card"><h1>Key Dashboard</h1><p class="muted">Generate access keys with a 1–15 day duration and a 1–10 device limit.</p>
+<div class="statgrid"><div class="stat"><b id="totalCount">0</b><small>Total keys</small></div><div class="stat"><b id="activeCount">0</b><small>Active</small></div><div class="stat"><b id="expiredCount">0</b><small>Expired</small></div></div></div>
+<div class="grid">
+<section class="card"><h2>Generate New Key</h2>
+<div class="formrow"><div><label for="days">VALID DAYS</label><select id="days"></select></div><div><label for="devices">DEVICE LIMIT</label><select id="devices"></select></div></div>
+<div class="actions"><button id="generateBtn">＋ GENERATE KEY</button></div><div id="createMsg" class="status"></div>
+<div id="newKeyBox" class="hidden" style="margin-top:14px;padding:14px;border-radius:13px;background:#101016;border:1px solid #49313a"><div class="muted">NEW ACCESS KEY</div><div class="key" id="newKey" style="font-size:16px;margin:8px 0;word-break:break-all"></div><button id="copyNew" class="secondary">COPY KEY</button></div>
+</section>
+<section class="card"><h2>Key Rules</h2><p class="muted">• Expiry starts when the key is generated.<br>• Each unique Android device uses one device slot.<br>• Reinstalling the app does not reset the device limit.<br>• Expiring a key immediately blocks future login checks.<br>• The Android app must be online to verify keys.</p></section>
+</div>
+<section class="card"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 style="margin:0">All Keys</h2><button id="refreshBtn" class="secondary">REFRESH</button></div>
+<div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>Key</th><th>Status</th><th>Duration</th><th>Devices</th><th>Expires</th><th>Action</th></tr></thead><tbody id="keyRows"><tr><td colspan="6" class="muted">No keys loaded.</td></tr></tbody></table></div><div id="listMsg" class="status"></div></section>
+</section></main>
+<script>
+let token = sessionStorage.getItem("bisnu_admin_token") || "";
+const $ = id => document.getElementById(id);
+for(let i=1;i<=15;i++) $("days").add(new Option(i+" day"+(i===1?"":"s"),i));
+for(let i=1;i<=10;i++) $("devices").add(new Option(i+" device"+(i===1?"":"s"),i));
+async function api(path,method="GET",body=null){
+ const headers={"Content-Type":"application/json"}; if(token) headers.Authorization="Bearer "+token;
+ const res=await fetch(path,{method,headers,body:body?JSON.stringify(body):undefined});
+ const data=await res.json().catch(()=>({message:"Invalid server response"}));
+ if(!res.ok) throw new Error(data.message||"Request failed");
+ return data;
+}
+function showDashboard(){ $("loginCard").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");loadKeys(); }
+function showLogin(){ $("loginCard").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logout").classList.add("hidden"); }
+$("loginBtn").onclick=async()=>{ $("loginMsg").textContent="Signing in...";$("loginMsg").className="status";try{const d=await api("/api/admin/login","POST",{password:$("password").value});token=d.token;sessionStorage.setItem("bisnu_admin_token",token);showDashboard();}catch(e){$("loginMsg").textContent=e.message;$("loginMsg").className="status err";}};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+$("logout").onclick=async()=>{try{await api("/api/admin/logout","POST",{});}catch(_){}token="";sessionStorage.removeItem("bisnu_admin_token");showLogin();};
+$("generateBtn").onclick=async()=>{const b=$("generateBtn");b.disabled=true;$("createMsg").textContent="Generating...";try{const d=await api("/api/admin/keys","POST",{days:Number($("days").value),deviceLimit:Number($("devices").value)});$("newKey").textContent=d.key.key;$("newKeyBox").classList.remove("hidden");$("createMsg").textContent="Key created successfully.";$("createMsg").className="status ok";loadKeys();}catch(e){$("createMsg").textContent=e.message;$("createMsg").className="status err";}finally{b.disabled=false;}};
+$("copyNew").onclick=async()=>{try{await navigator.clipboard.writeText($("newKey").textContent);$("copyNew").textContent="COPIED";setTimeout(()=>$("copyNew").textContent="COPY KEY",1300);}catch(e){$("createMsg").textContent="Copy not available in this browser.";}}
+$("refreshBtn").onclick=loadKeys;
+async function expireKey(id,btn){if(!confirm("Expire this key now? The app will show KEY IS EXPIRED on its next online login check."))return;btn.disabled=true;try{await api("/api/admin/keys/"+id+"/expire","POST",{});loadKeys();}catch(e){$("listMsg").textContent=e.message;}finally{btn.disabled=false;}}
+async function loadKeys(){try{const d=await api("/api/admin/keys");const keys=d.keys||[];const now=Date.now();let active=0,expired=0;
+ $("keyRows").innerHTML="";for(const k of keys){const isExpired=k.status!=="active"||now>=k.expiresAt;if(isExpired)expired++;else active++;
+ const tr=document.createElement("tr");const values=[k.key,isExpired?"EXPIRED":"ACTIVE",k.days+" day(s)",(k.devices||[]).length+" / "+k.deviceLimit,new Date(k.expiresAt).toLocaleString()];
+ values.forEach((v,i)=>{const td=document.createElement("td");td.textContent=v;if(i===0)td.className="key";if(i===1){const span=document.createElement("span");span.className="pill"+(isExpired?" expired":"");span.textContent=v;td.textContent="";td.appendChild(span);}tr.appendChild(td);});
+ const action=document.createElement("td");if(!isExpired){const btn=document.createElement("button");btn.className="danger";btn.textContent="EXPIRE NOW";btn.onclick=()=>expireKey(k.id,btn);action.appendChild(btn);}else{action.textContent="—";}tr.appendChild(action);$("keyRows").appendChild(tr);}
+ if(!keys.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.className="muted";td.textContent="No keys generated yet.";tr.appendChild(td);$("keyRows").appendChild(tr);}
+ $("totalCount").textContent=keys.length;$("activeCount").textContent=active;$("expiredCount").textContent=expired;$("listMsg").textContent="";
+ }catch(e){$("listMsg").textContent=e.message;$("listMsg").className="status err";if(e.message.toLowerCase().includes("admin")){token="";sessionStorage.removeItem("bisnu_admin_token");showLogin();}}}
+if(token)showDashboard();
+</script></body></html>
